@@ -3,6 +3,8 @@ import axios from 'axios';
 import SearchBar from './components/SearchBar';
 import WeatherCard from './components/WeatherCard';
 import WeatherDetails from './components/WeatherDetails';
+import HourlyForecast from './components/HourlyForecast';
+import DailyForecast from './components/DailyForecast';
 import Loading from './components/Loading';
 import ErrorMessage from './components/ErrorMessage';
 import './App.css';
@@ -43,7 +45,7 @@ function App() {
       ]);
 
       setWeatherData(currentResponse.data);
-      setForecastData(forecastResponse.data.list.slice(0, 5));
+      setForecastData(forecastResponse.data.list);
       setQuery(city);
     } catch (err) {
       setWeatherData(null);
@@ -70,7 +72,7 @@ function App() {
       ]);
 
       setWeatherData(currentResponse.data);
-      setForecastData(forecastResponse.data.list.slice(0, 5));
+      setForecastData(forecastResponse.data.list);
       setQuery(currentResponse.data.name);
     } catch (err) {
       setWeatherData(null);
@@ -124,8 +126,13 @@ function App() {
   const condition = weatherData?.weather?.[0]?.main?.toLowerCase() || 'default';
   const themeClass = {
     sunny: 'theme-sunny',
+    clear: 'theme-sunny',
     rainy: 'theme-rainy',
+    drizzle: 'theme-rainy',
     cloudy: 'theme-cloudy',
+    haze: 'theme-cloudy',
+    mist: 'theme-cloudy',
+    fog: 'theme-cloudy',
     snow: 'theme-snow',
     thunderstorm: 'theme-thunderstorm',
   }[condition] || 'theme-default';
@@ -134,43 +141,32 @@ function App() {
     <div className={`app-shell ${themeClass}`}>
       <div className="app-overlay" />
       <main className="weather-app">
-        <section className="hero-section">
-          <div>
-            <p className="eyebrow">Live weather insights</p>
-            <h1>Weatherly</h1>
-            <p className="hero-text">A polished weather experience for today's forecast.</p>
-          </div>
-        </section>
-
-        <SearchBar query={query} setQuery={setQuery} onSearch={handleSearch} onUseLocation={handleUseLocation} />
+        <header className="app-header">
+          <a className="brand" href="/" aria-label="Meteora home">
+            <span className="brand-mark" aria-hidden="true">M</span>
+            <span>Meteora</span>
+          </a>
+          <SearchBar
+            query={query}
+            setQuery={setQuery}
+            onSearch={handleSearch}
+            onUseLocation={handleUseLocation}
+          />
+        </header>
 
         {loading ? (
           <Loading />
         ) : error ? (
           <ErrorMessage message={error} />
         ) : weatherData ? (
-          <>
+          <div className="dashboard-grid">
             <WeatherCard weatherData={weatherData} now={now} />
-            <WeatherDetails weatherData={weatherData} />
-            <section className="forecast-section">
-              <h2>Next 5 Forecasts</h2>
-              <div className="forecast-list">
-                {forecastData.map((item) => {
-                  const date = new Date(item.dt * 1000);
-                  const dayLabel = date.toLocaleDateString([], { weekday: 'short' });
-                  const timeLabel = date.toLocaleTimeString([], { hour: 'numeric' });
-                  return (
-                    <div key={item.dt} className="forecast-item">
-                      <span>{dayLabel}</span>
-                      <span>{timeLabel}</span>
-                      <strong>{Math.round(item.main.temp)}°C</strong>
-                      <small>{item.weather[0].main}</small>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          </>
+            <div className="dashboard-content">
+              <HourlyForecast forecastData={forecastData} />
+              <WeatherDetails weatherData={weatherData} />
+            </div>
+            <DailyForecast forecastData={forecastData} />
+          </div>
         ) : null}
       </main>
     </div>

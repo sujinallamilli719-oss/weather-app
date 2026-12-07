@@ -18,11 +18,12 @@ function WeatherCard({ weatherData, now }) {
 
   return (
     <section className="weather-card">
+      <div className="weather-card-glow" />
       <div className="weather-card__main">
         <div className="weather-card__info">
-          <p className="live-badge">Live • {formattedTime}</p>
+          <p className="live-badge"><span /> Live weather</p>
           <h2 className="city-name">{weatherData.name}, {weatherData.sys.country}</h2>
-          <p className="date-time">{formattedDate}</p>
+          <p className="date-time">{formattedDate} · {formattedTime}</p>
           <div className="temperature-block">
             <span className="temperature">{temp}°C</span>
             <div>
@@ -33,23 +34,7 @@ function WeatherCard({ weatherData, now }) {
         </div>
         <div className="weather-icon-wrap">
           <img src={iconUrl} alt={main} className="weather-icon" />
-          <p className="feels-like">Feels like {feelsLike}°C</p>
-        </div>
-      </div>
-      <div className="summary-row">
-        <span>Humidity {weatherData.main.humidity}%</span>
-        <span>Wind {weatherData.wind.speed} m/s</span>
-        <span>Pressure {weatherData.main.pressure} hPa</span>
-      </div>
-      <div className="hourly-trend">
-        <span className="trend-label">24h temperature trend</span>
-        <div className="trend-bars">
-          {[18, 21, 19, 22, 20].map((value, index) => (
-            <div key={index} className="trend-bar-wrap">
-              <div className="trend-bar" style={{ height: `${value}%` }} />
-              <small>{['Now', '1h', '3h', '6h', '12h'][index]}</small>
-            </div>
-          ))}
+          <p className="feels-like">Feels like <strong>{feelsLike}°C</strong></p>
         </div>
       </div>
     </section>
